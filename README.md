@@ -95,11 +95,7 @@ nothing about its balance.
 
 ## Constraints and limitations
 
-- The existing calculation **results must be preserved** — the same inputs must produce the same
-  balances. Prove it with tests that assert **literal expected values**; do not re-implement the
-  calculation in the test code.
 - Handling invalid input, unknown plan types, or exceptions is **not required**.
-- A **single currency** is assumed.
 - The design must be **extensible** to accommodate future complexity in interest calculation.
 - Some details are deliberately left out of the brief — see the Assumptions section below.
 
