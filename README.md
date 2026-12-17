@@ -95,7 +95,7 @@ nothing about its balance.
 
 ## Constraints and limitations
 
-- Tests must assert literal expected values. Do not re-implement the calculation in the test code.
+- Do not re-implement the calculation in the test code.
 - Handling invalid input, unknown plan types, or exceptions is **not required**.
 - The design must be **extensible** to accommodate future complexity in interest calculation.
 - Some details are deliberately left out of the brief — see the Assumptions section below.
