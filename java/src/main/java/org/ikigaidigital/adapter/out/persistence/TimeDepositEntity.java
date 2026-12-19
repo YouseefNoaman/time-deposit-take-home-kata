@@ -39,6 +39,11 @@ class TimeDepositEntity {
     protected TimeDepositEntity() {
     }
 
+    void updateBalance(BigDecimal balance, LocalDate lastInterestAppliedDate) {
+        this.balance = balance;
+        this.lastInterestAppliedDate = lastInterestAppliedDate;
+    }
+
     Integer getId() {
         return id;
     }
