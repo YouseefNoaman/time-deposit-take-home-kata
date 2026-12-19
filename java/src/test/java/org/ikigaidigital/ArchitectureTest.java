@@ -7,6 +7,10 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.lang.ArchCondition;
 import org.junit.jupiter.api.Test;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.belongToAnyOf;
@@ -40,6 +44,27 @@ class ArchitectureTest {
         classes().that().resideInAPackage("org.ikigaidigital")
                 .should(ArchCondition.from(belongToAnyOf(
                         TimeDeposit.class, TimeDepositCalculator.class, TimeDepositApplication.class)))
+                .check(PRODUCTION_CLASSES);
+    }
+
+    @Test
+    void theApplicationLayerUsesOnlyTheDomainAndTwoSpringAnnotations() {
+        classes().that().resideInAPackage("org.ikigaidigital.application..")
+                .should().onlyDependOnClassesThat(DOMAIN
+                        .or(resideInAnyPackage("org.ikigaidigital.application..", "java.."))
+                        .or(belongToAnyOf(Service.class))
+                        // Isolation and Propagation are the types of @Transactional's own attributes.
+                        .or(belongToAnyOf(Transactional.class, Isolation.class, Propagation.class)))
+                .check(PRODUCTION_CLASSES);
+    }
+
+    @Test
+    void theWebAdapterReachesTheApplicationOnlyThroughItsInputPorts() {
+        classes().that().resideInAPackage("org.ikigaidigital.adapter.in.web..")
+                .should().onlyDependOnClassesThat(OTHER_LIBRARIES.or(resideInAnyPackage(
+                        "org.ikigaidigital.adapter.in.web..",
+                        "org.ikigaidigital.application.port.in..",
+                        "org.ikigaidigital.application.model..")))
                 .check(PRODUCTION_CLASSES);
     }
 
