@@ -13,6 +13,7 @@ import java.time.ZoneId;
 @TestConfiguration(proxyBeanMethods = false)
 class IntegrationTestConfiguration {
 
+    /** The same tag as in compose.yaml. */
     private static final String POSTGRES_IMAGE = "postgres:17.9-alpine";
 
     @Bean

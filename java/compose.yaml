@@ -1,0 +1,14 @@
+name: time-deposit-kata
+
+services:
+  postgres:
+    # The same tag as in IntegrationTestConfiguration.
+    image: postgres:17.9-alpine
+    environment:
+      # Throwaway credentials for a local database; never use them anywhere else.
+      POSTGRES_DB: timedeposits
+      POSTGRES_USER: timedeposits
+      POSTGRES_PASSWORD: throwaway
+    ports:
+      # Loopback only, on a random host port. Spring Boot looks the port up.
+      - "127.0.0.1::5432"
