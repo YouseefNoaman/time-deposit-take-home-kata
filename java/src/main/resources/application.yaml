@@ -10,3 +10,12 @@ spring:
         physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
     properties:
       hibernate.jdbc.batch_size: 50
+
+management:
+  endpoints:
+    web:
+      # Health is the only Actuator endpoint; the discovery page at /actuator would be another.
+      exposure:
+        include: health
+      discovery:
+        enabled: false
