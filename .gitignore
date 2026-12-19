@@ -12,3 +12,7 @@ yarn-error.log
 npm-debug.log*
 *.iml
 *.DotSettings.user
+.classpath
+.project
+.settings/
+.local/
