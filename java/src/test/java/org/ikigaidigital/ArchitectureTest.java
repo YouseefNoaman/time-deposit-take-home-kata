@@ -8,8 +8,10 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.lang.ArchCondition;
 import org.junit.jupiter.api.Test;
 
+import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.belongToAnyOf;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
 class ArchitectureTest {
@@ -23,6 +25,9 @@ class ArchitectureTest {
                     .or(resideInAPackage("org.ikigaidigital.domain.."))
                     .as("the domain");
 
+    private static final DescribedPredicate<JavaClass> OTHER_LIBRARIES =
+            not(resideInAPackage("org.ikigaidigital.."));
+
     @Test
     void theDomainDependsOnlyOnItselfAndTheJdk() {
         classes().that(DOMAIN)
@@ -35,6 +40,17 @@ class ArchitectureTest {
         classes().that().resideInAPackage("org.ikigaidigital")
                 .should(ArchCondition.from(belongToAnyOf(
                         TimeDeposit.class, TimeDepositCalculator.class, TimeDepositApplication.class)))
+                .check(PRODUCTION_CLASSES);
+    }
+
+    @Test
+    void thePersistenceAdapterKnowsOnlyItsOutputPortAndTheDeposit() {
+        classes().that().resideInAPackage("org.ikigaidigital.adapter.out.persistence..")
+                .should().onlyDependOnClassesThat(OTHER_LIBRARIES.or(belongToAnyOf(TimeDeposit.class))
+                        .or(resideInAnyPackage(
+                                "org.ikigaidigital.adapter.out.persistence..",
+                                "org.ikigaidigital.application.port.out..",
+                                "org.ikigaidigital.application.model..")))
                 .check(PRODUCTION_CLASSES);
     }
 }

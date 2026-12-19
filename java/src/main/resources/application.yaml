@@ -1,3 +1,12 @@
 spring:
   application:
     name: time-deposit-service
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+      naming:
+        # Spring's default strategy would turn planType into plan_type.
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate.jdbc.batch_size: 50

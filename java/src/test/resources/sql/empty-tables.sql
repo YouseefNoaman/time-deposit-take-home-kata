@@ -1,0 +1,1 @@
+truncate table "withdrawals", "timeDeposits";
