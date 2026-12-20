@@ -1,6 +1,6 @@
 # Time Deposit Refactoring Kata - Take-Home Assignment
 
-> **Solution:** built in Java. [Overview](SOLUTION.md) · [Run it and trigger the endpoints](java/README.md) · [Design](docs/DESIGN.md) · [Diagrams](docs/DIAGRAMS.md) · [Assumptions](ASSUMPTIONS.md) · [AI usage](AI_USAGE.md). The original brief follows unchanged.
+> **Solution:** built in Java. It needs JDK 21 or later; JDK 17 cannot build it. [Overview](SOLUTION.md) · [Run it and trigger the endpoints](java/README.md) · [Design](docs/DESIGN.md) · [Diagrams](docs/DIAGRAMS.md) · [Assumptions](ASSUMPTIONS.md) · [AI usage](AI_USAGE.md). The original brief follows unchanged.
 
 ## Background
 

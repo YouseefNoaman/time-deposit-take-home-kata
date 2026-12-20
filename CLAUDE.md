@@ -13,7 +13,7 @@ The agreed design and its reasons are in `docs/DESIGN.md`; the specification and
 
 ## Stack
 
-Java 17 bytecode (`release 17`, built with JDK 21), Maven, Spring Boot 4.2.1, springdoc 3.3.0, PostgreSQL 17, Flyway, Testcontainers 2 (version managed by Boot), ArchUnit 1.5.1. The suite passes on JDK 17 and 21. Run a command before writing it into a document.
+Java 21 (`java.version` 21, moved from 17 by the OpenRewrite recipe `UpgradeToJava21`), Maven, Spring Boot 4.2.1, springdoc 3.3.0, PostgreSQL 17, Flyway, Testcontainers 2 (version managed by Boot), ArchUnit 1.5.1. The suite passes on JDK 21 and 24; JDK 17 cannot compile it. Run a command before writing it into a document.
 
 Boot 4 and Testcontainers 2 renamed artifacts and packages (`spring-boot-starter-webmvc`, `testcontainers-postgresql`, `org.testcontainers.postgresql.PostgreSQLContainer`). Check Context7 before using library APIs.
 

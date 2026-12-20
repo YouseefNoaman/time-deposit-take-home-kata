@@ -2,7 +2,7 @@
 
 Run all commands from this folder (`java/`).
 
-**You need:** Maven, JDK 17 or later, and a running Docker with the Compose plugin (Docker Desktop includes it). The tests pass on JDK 17 and 21.
+**You need:** Maven, JDK 21 or later, and a running Docker with the Compose plugin (Docker Desktop includes it). The tests pass on JDK 21 and 24. JDK 17 cannot build this project.
 
 ## Run it
 
