@@ -12,6 +12,8 @@ This file records how AI was used on this exercise: the approach, the agent setu
 6. **Check AI output against the code.** Numbers and claims from agents are run against the original calculator before they are trusted. The section "How AI output was checked" lists what that caught.
 7. **Let the brief be the judge.** A project skill, `/acceptance-check`, walks through every requirement in the brief with evidence before submission.
 
+**Who decided what.** I set the direction at each stage: analysis and tool setup before any code, a design committee with the points of view I named (coherence, flow, security, logging and monitoring, scaling and quality), diagrams of the use cases and flows, and an acceptance check against the brief before publishing. After publishing I asked for a second review from points of view the committee lacked, a manual test of the running application, and the fix for the defect that test found. The AI proposed the stack, the design rulings and the code; I accepted or redirected them. One redirection: the build ran without Git at first, and was put into atomic commits afterwards.
+
 ## Agent setup
 
 The harness is Claude Code. One main session directs the work and delegates to subagents.
@@ -88,7 +90,7 @@ The build started with tests that pin the existing calculator, before any code b
 
 ## Cost
 
-**Total: about $30.07**, the API-equivalent estimate reported by Claude. It covers every model used in stages 1 to 6; stage 7 is not included.
+**Total: about $30.07**, the API-equivalent estimate reported by Claude. It covers every model used in stages 1 to 6. Stage 7 came after this figure was taken; its token counts are in the last table below, and its cost in dollars was not captured.
 
 | Usage | Figure |
 |---|---|
@@ -121,3 +123,12 @@ These are parts of the total, not additions to it.
 | Setup check in a fresh session | Haiku 5.5 | About $0.01 |
 | Design committee, six agents | Fable 5.2 | About 732,000 tokens (107,000 to 139,000 per seat) |
 | Build, three agents | Opus 5.5 | About 312,000 tokens (tester 63,000, developer 153,000, reviewer 96,000) |
+
+### Stage 7, after the total above
+
+These are additions to the total. They count the subagents only; the main session's share was not captured.
+
+| Activity | Model | Figure |
+|---|---|---|
+| Review after publishing, six reviewer agents | Fable 5.2 | About 592,000 tokens (61,000 to 125,000 per reviewer) |
+| Log fix, three agents | Fable 5.2 | About 235,000 tokens (tester 62,000, developer 66,000, reviewer 107,000) |
