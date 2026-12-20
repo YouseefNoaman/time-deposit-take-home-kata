@@ -4,6 +4,8 @@ This is the implementer's specification and build order. The reasons behind each
 
 The first version came from the `kata-architect` agent. It was then revised with the design committee's rulings. All slices are built. Each of slices 1 to 9 is one commit.
 
+Apart from the status line above, this document is the specification as it stood before the build, kept for the record. A few details landed in a different commit than the slice list says; where the two differ, the commit history is right.
+
 ## 1. Package layout
 
 ```

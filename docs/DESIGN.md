@@ -98,7 +98,7 @@ The main threat is tampering: the update endpoint compounds every balance on eve
 | # | Decision | Status | Alternatives | Reasoning |
 |---|---|---|---|---|
 | S1 | No authentication | Build nothing; Document a stateless JWT resource server | HTTP Basic or an API key; form login | The brief asks for none and has reviewers trigger the endpoints from Swagger. Form login or a token endpoint would also add endpoints beyond the two. |
-| S2 | The update is `POST` only, with no CORS configuration | Build | Rate limiting, bounds on the date (Rejected) | A rate limit or date bound is input handling the brief excludes. Without CORS configuration, cross-origin scripts cannot read responses. |
+| S2 | The update is `POST` only, with no CORS configuration | Build | Rate limiting, bounds on the date (Rejected) | A rate limit or date bound is input handling the brief excludes. Without CORS configuration, cross-origin scripts cannot read responses. A page on another origin can still send the `POST`; authentication (S1) is the documented way to close that. |
 | S3 | Typed `LocalDate` binding and fixed JPQL only | Build | Parsing a string by hand | Typed binding is an allow-list by construction. No query is ever built by string concatenation, tests included. |
 | S4 | Error bodies stay at Spring Boot's defaults | Build | A custom handler | The defaults omit the stack trace, message and exception. `spring-boot-devtools` switches them on, so it stays out of the build, and no `include-*` property is set. |
 | S5 | Database credentials exist only in `compose.yaml`, labelled as throwaway | Build | Credentials in `application.yaml`; a `.env` file | Boot reads the connection from the Compose service, and tests get theirs from Testcontainers. The Compose module is optional, so a deployed jar needs real settings from the environment. |
@@ -116,7 +116,7 @@ The main threat is tampering: the update endpoint compounds every balance on eve
 | O3 | No metrics endpoint and no custom meters | Document push export over OTLP | `/actuator/prometheus`; a separate management port (Rejected) | A metrics endpoint is not exempt, and a second port is still a third route to a strict reader. Push export adds no endpoint. |
 | O4 | One `INFO` line per update, written by the controller after the use case returns | Build | Logging inside the service; a returned run summary with counts | The service method is transactional and the updates are written at commit, so a "completed" line logged inside it could be false. The line carries `asOfDate`, `dateDefaulted` and `durationMs`. |
 | O5 | Loggers live in adapters only | Build | SLF4J in the domain (Rejected) | The domain depends only on the JDK, which the ArchUnit rule already enforces. Logging in the calculator would mean a line per deposit with a balance in it. |
-| O6 | Balances, withdrawals, request bodies and SQL bind values are never logged | Build | A masking layer; a test that scans log output | The response and view records print the balance in `toString`, so they are never passed to a logger. `show-sql` and bind tracing stay off. |
+| O6 | Balances, withdrawals and request bodies are never logged, and no SQL statement is logged with its values | Build | A masking layer; a test that scans all log output | The response and view records print the balance in `toString`, so they are never passed to a logger. `show-sql` and bind tracing stay off. The PostgreSQL driver is set to `logServerErrorDetail=false`: without it the driver puts a failed statement's values into the error message, and Hibernate logs that message. `FailedWriteLoggingTest` fails a write and checks the log. The server's own message can still quote the value it rejected, such as an out-of-range date. |
 | O7 | Plain text logs by default, with values written as `key=value` in the message | Build; Document the JSON switch | JSON always; a custom Logback file | A reviewer reads the console. Production sets `logging.structured.format.console=ecs`, which needs no dependency. Boot's text pattern drops structured key-value pairs, so they go in the message. |
 | O8 | No correlation ID | Document Micrometer Tracing | A request-ID filter (Rejected) | There are no outbound calls and one log line per run. A filter adds a class, a test and a header to validate. |
 
@@ -239,13 +239,17 @@ These are the scalability seat's estimates. Nothing was measured against a datab
 | The MockMvc test starter and Actuator on 4.2.1 | Both work |
 | Actuator's default sub-paths | `/actuator/health/liveness` and `/readiness` respond; `/actuator` and `/actuator/metrics` return `404` |
 | `mvn spring-boot:run` with Compose, and the loopback port | Works |
-| A full test run on JDK 17 | 66 of 66 pass on Temurin 17, and on JDK 21 |
+| A full test run on JDK 17 | 67 of 67 pass on Temurin 17, and on JDK 21 |
 
 **Independent review of the build**
 - The reviewer agent compared the new calculator with the original bit for bit over 9,306,594 results and found no difference.
-- It introduced ten faults one at a time, including a missing lock, a missing transaction and each mistake in the Q3 table. Tests failed for all ten.
+- It introduced ten faults one at a time in a scratch copy, including a missing lock, a missing transaction and each mistake in the Q3 table. Tests failed for all ten.
 - It sent 20 parallel updates to the running app; no update was lost.
 - The README steps were followed in Swagger UI in a real browser, and gave the values in its table.
+
+**Manual test after publishing**
+- The main session cloned the published repository and ran it end to end on JDK 17: the README steps in Swagger UI, the database schema, and 34 updates compared with the original calculator, 20 of them in parallel. All matched.
+- It found one defect: a failed write logged a balance through the PostgreSQL driver's error message. O6 records the fix. The failing request was repeated against the running application after the fix, and the log held no balance.
 
 **Calculator tests on the original code**
 - All 35 pass on the original calculator. To repeat this, check out the commit "test: pin the existing calculator results" and run `mvn test` in `java/`: that commit changes no production code.

@@ -1,12 +1,12 @@
 # AI usage
 
-This file records how AI was used on this exercise: the approach, the agent setup, the models, the plan and the cost. It is updated as the work proceeds.
+This file records how AI was used on this exercise: the approach, the agent setup, the models, the plan and the cost.
 
 ## Approach
 
 1. **Understand before building.** The first step was to have the agent read the brief, the five starters and the machine, before any code. Java was chosen from that: the brief makes it the reference implementation, and the JDK, Maven, Docker and IntelliJ were already installed.
 2. **Prove the tools before relying on them.** The proposed stack was run in a throwaway project before it went into any plan. The Java language server was tested with a real request before use: the first configuration failed on JDK 21, and it now runs on JDK 26 through a small local plugin.
-3. **Separate the roles.** Planning, testing, implementing and reviewing are separate agents with separate instructions. The architect and the reviewer cannot edit files, so a review is not written by the author of the code.
+3. **Separate the roles.** Planning, testing, implementing and reviewing are separate agents with separate instructions. The architect has no edit tools. The reviewer is instructed not to edit the project, and makes any experimental change in a scratch copy. A review is therefore not written by the author of the code.
 4. **Plan before code.** One architect agent produced a baseline plan, cut into small slices that each build and pass their tests.
 5. **Challenge the plan from several points of view.** A committee of six agents reviewed the baseline for coherence and flow, security, logging and monitoring, scalability and quality. A sixth seat judged every proposal against the brief, to stop over-engineering.
 6. **Check AI output against the code.** Numbers and claims from agents are run against the original calculator before they are trusted. The section "How AI output was checked" lists what that caught.
@@ -24,8 +24,8 @@ Defined in `.claude/agents/`, used for the build.
 |---|---|
 | `kata-architect` | Designs the architecture, API contract, schema and slice order. Has no edit tools. |
 | `kata-tester` | Pins the existing calculator's behaviour with literal values, then writes integration and architecture tests. |
-| `kata-developer` | Implements one slice at a time, with its tests. |
-| `kata-reviewer` | Reviews each slice against the brief. Instructed not to edit. |
+| `kata-developer` | Implements the planned slices in order, with their tests. One run built slices 2 to 9. |
+| `kata-reviewer` | Reviews the result against the brief. Instructed not to edit the project. It reviewed the build once, as a whole. |
 
 ### Design committee
 
@@ -41,8 +41,8 @@ Six one-off agents, run in two rounds. The main session chaired and made the rul
 | Brief guardian | Verdict on every proposal, conflicts between seats, fact checks | 2 |
 
 - **Round one:** the five specialists worked in parallel from the brief, the baseline plan and the code, and wrote 58 proposals with the options considered.
-- **Round two:** the brief guardian read all five papers, kept, trimmed or cut each proposal, and listed nine conflicts between seats.
-- **Ruling:** the main session settled the conflicts and wrote the design document.
+- **Round two:** the brief guardian read all five papers, kept, trimmed or cut each proposal, and listed the conflicts between seats.
+- **Ruling:** the main session settled the conflicts and wrote the design document. Section 4 of `docs/DESIGN.md` records the eight rulings.
 
 ### Supporting tools
 
@@ -56,7 +56,7 @@ Six one-off agents, run in two rounds. The main session chaired and made the rul
 | Model | Used for |
 |---|---|
 | Claude Opus 5.5 (`claude-opus-5-5`) | Project and machine analysis, tool setup, the stack smoke test, the `kata-architect` baseline plan, the whole build (tester, developer and reviewer agents) and the diagrams |
-| Claude Fable 5.2 (`claude-fable-5-2`) | The six-seat design committee, the design document, the revised plan and this file |
+| Claude Fable 5.2 (`claude-fable-5-2`) | The six-seat design committee, the design document, the revised plan, this file, and the review after publishing with its fix |
 | Claude Haiku 5.5 (`claude-haiku-5-5`) | Two short checks that the setup loads in a fresh session, and Claude Code's own background calls |
 
 The project agents inherit the model of the session that runs them.
@@ -71,6 +71,7 @@ The project agents inherit the model of the session that runs them.
 | 4. Build | `kata-tester` pinned the calculator, one `kata-developer` run built slices 2 to 9 in order with the full suite green after each, then `kata-reviewer` reviewed the result once as a whole | Done |
 | 5. Acceptance | Full test run on JDK 17, then `/acceptance-check` against every requirement | Done |
 | 6. Commits | The build was done without Git. Its slices were then split into atomic commits on top of the original repository, and the full test suite was run on each one | Done |
+| 7. Review after publishing | Six read-only reviewer agents with points of view the committee did not have, then a manual test of a fresh clone. The test found that a failed write logged a balance: `kata-tester` wrote the failing test, `kata-developer` fixed it and `kata-reviewer` checked it. The wording inconsistencies the review found in the documents were corrected; the cost figures stay as Claude reported them | Done |
 
 The build started with tests that pin the existing calculator, before any code behind it changed.
 
@@ -83,10 +84,11 @@ The build started with tests that pin the existing calculator, before any code b
 - **Build, tests:** each important test was shown to fail when the behaviour it protects was broken, for example by removing the row lock.
 - **Build, review:** `kata-reviewer` compared 9.3 million results with the original calculator and found no difference. It reported no code defects, and three documentation fixes, which were applied.
 - **Build, main session:** ran the suite on JDK 17, followed the README in Swagger UI in a real browser, and rendered every diagram.
+- **After publishing, manual test:** the main session cloned the published repository and ran it end to end, and compared every update with the original calculator. It found one defect, a balance in the log of a failed write, which no reviewer agent had found.
 
 ## Cost
 
-**Total: about $30.07**, the API-equivalent estimate reported by Claude. It covers every model used on this project.
+**Total: about $30.07**, the API-equivalent estimate reported by Claude. It covers every model used in stages 1 to 6; stage 7 is not included.
 
 | Usage | Figure |
 |---|---|
