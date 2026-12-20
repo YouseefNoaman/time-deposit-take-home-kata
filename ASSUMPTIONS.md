@@ -4,7 +4,7 @@ Details the brief leaves open, and how this solution fills them.
 
 | # | What was unclear | What I assumed | Why |
 |---|---|---|---|
-| 1 | Whether a second update call for the same date should add interest again | Every call adds one month of interest, including repeated calls for the same date | The calculator writes `lastInterestAppliedDate` and never reads it, and the code is the source of truth. A guard would change its results. |
+| 1 | Whether a second update call for the same date should add interest again | Every call adds one month of interest, including repeated calls for the same date | The calculator writes `lastInterestAppliedDate` and never reads it, and the code is the source of truth. The brief asks for no guard, and with one the endpoint would no longer simply run the calculator. |
 | 2 | Whether past or future dates are allowed | Any date is accepted as given, and an earlier date can overwrite a later `lastInterestAppliedDate` | That is what the calculator does, and handling invalid input is not required. |
 | 3 | What happens when months are missed | One call adds one month, however much time has passed | The calculator has no notion of catching up. |
 | 4 | Which time zone "today" uses | The server's default time zone, through an injected `Clock` | The brief names no business time zone. |
@@ -23,4 +23,6 @@ Details the brief leaves open, and how this solution fills them.
 | 17 | How IDs are assigned | By the seed data | No endpoint creates deposits or withdrawals. |
 | 18 | What counts as the exempt health endpoint | Spring Boot Actuator's `/actuator/health`, including its liveness and readiness sub-paths. No metrics or info endpoint is exposed | The brief exempts only documentation and health from the two-endpoint limit. |
 | 19 | How the database is seeded | A database migration with fixed dates | The brief says seeding is not an endpoint, and fixed dates keep the walkthrough reproducible. |
-| 20 | What a malformed date returns | Spring's default `400` | Handling invalid input is not required. |
+| 20 | What a malformed date returns | Spring's default `400`. A well-formed date outside PostgreSQL's range, for example the year 9999999, returns `500` and changes nothing | Handling invalid input is not required. |
+| 21 | Whether a balance can be negative | It does not occur in the data. Nothing prevents it, and the calculator would charge interest on it | The original calculator has no check, and handling invalid input is not required. |
+| 22 | Who calls the update, and how often | A scheduler outside this service, once a month. The service does not check the interval | The calculator adds one month per call, and the brief asks for no scheduler. |
