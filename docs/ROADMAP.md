@@ -1,6 +1,6 @@
 # Roadmap: next features and enhancements
 
-Nothing on this page is built. It lists what would come next, in the order it would be done, and why.
+Nothing on this page is built, except the move from Java 17 to 21 in U1. It lists what would come next, in the order it would be done, and why.
 
 The items come from two sources: the design committee's production path ([`DESIGN.md`](DESIGN.md), section 6), and a review after publishing by six reviewer agents (Java maintainer, database, API consumer, platform, banking product, and a grader reading the submission) followed by a manual test of the running application.
 
@@ -10,7 +10,7 @@ Sizes: **S** is under a day, **M** is a few days, **L** is a week or more. Each 
 
 | # | Item | Why | Size |
 |---|---|---|---|
-| H1 | CI workflow on every push: checkout, JDK 17, `mvn -B -ntp test` in `java/` | The build has only run on one machine | S |
+| H1 | CI workflow on every push: checkout, JDK 21, `mvn -B -ntp test` in `java/` | The build has only run on one machine | S |
 | H2 | `lock_timeout` and `idle_in_transaction_session_timeout` on the connection pool, and a lock timeout for Flyway | One stuck session holding a row lock makes every later update wait without limit | S |
 | H3 | Narrow `TimeDepositJpaRepository` to the three methods in use | `save`, `delete` and a lazy `findAll` are inherited today and must never be called | S |
 | H4 | Validate `FlatRateInterestRule`: plan name present, rate not negative, lower bound below upper bound | Swapped bounds compile today, and the plan then silently never earns | S |
@@ -26,12 +26,12 @@ Use [OpenRewrite](https://docs.openrewrite.org/) recipes for Java version and de
 
 | # | Item | Why | Size |
 |---|---|---|---|
-| U1 | Java version upgrades with `org.openrewrite.java.migrate.UpgradeToJava21`, and its successor for the next long-term release | Moves `java.version` and rewrites code that uses removed or replaced APIs | S |
+| U1 | Java version upgrades with `org.openrewrite.java.migrate.UpgradeToJava21`, and its successor for the next long-term release. The move from 17 to 21 is done; the next one is not | Moves `java.version` and rewrites code that uses removed or replaced APIs | S |
 | U2 | Spring Boot and other dependency upgrades with `org.openrewrite.maven.UpgradeParentVersion`, `org.openrewrite.maven.UpgradeDependencyVersion` and the Spring Boot migration recipes in `rewrite-spring` | Boot 4 and Testcontainers 2 both renamed artifacts and packages; the next major versions will too | S |
 | U3 | Run the recipes as a dry run on a schedule in CI, and open a pull request when the patch is not empty | Upgrades arrive as small patches instead of one large migration | M |
 | U4 | Dependabot or Renovate for plain version bumps and security alerts | Covers libraries that have no recipe | S |
 
-Both commands below were run against this project. They are dry runs: they write a patch to `target/rewrite/rewrite.patch` and change nothing. Replace `dryRun` with `run` to apply.
+Both commands below were run against this project while it was on Java 17. They are dry runs: they write a patch to `target/rewrite/rewrite.patch` and change nothing. Replace `dryRun` with `run` to apply.
 
 ```
 mvn -U org.openrewrite.maven:rewrite-maven-plugin:dryRun -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-migrate-java:RELEASE -Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava21
@@ -47,7 +47,7 @@ Result: no changes; 4.2.1 is the newest 4.x.
 
 - **Versions used:** `rewrite-maven-plugin` 6.46.1 and `rewrite-migrate-java` 3.42.1, resolved from Maven Central.
 - **The safety net:** the 35 literal calculator cases and the ArchUnit rules. An upgrade that changes a result or a layer boundary fails the build.
-- **Not applied here:** the brief names JDK 17 as the prerequisite, so the solution stays on `java.version` 17.
+- **Applied:** the Java 21 recipe was then run with `run` in place of `dryRun`. The suite passes on JDK 21 and JDK 24. JDK 17 can no longer build the project: it stops at `release version 21 not supported`.
 
 ## Phase 3: a contract another team can use
 

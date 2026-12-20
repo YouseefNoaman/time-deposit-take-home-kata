@@ -145,7 +145,7 @@ The main threat is tampering: the update endpoint compounds every balance on eve
 | Q8 | A walkthrough test asserts the numbers printed in the README | Build | Trusting the README | A code or seed change that would make the README wrong fails a test. The test repeats the README's values, so the two are updated together. |
 | Q9 | ArchUnit rules for the layer boundaries | Build | Convention only | The domain uses only itself and the JDK; the application layer uses no adapter, JPA or web type; the web adapter uses neither `TimeDeposit` nor the calculator. |
 | Q10 | Records for DTOs, views and rule inputs; constructor injection; no Lombok or MapStruct | Build | Code generation | Six small types and two hand-written mappers do not justify an annotation processor. |
-| Q11 | Java 17 bytecode, with one full test run on JDK 17 before submission | Build | Trusting `release 17` | The brief names JDK 17. The release flag guards language and API use, but does not prove the test tools run on 17. |
+| Q11 | Java 21, with a full test run on JDK 21 and on a later JDK | Build | Staying on Java 17 bytecode, which was the build until after publishing | The first build was Java 17 bytecode and was run on JDK 17, because the brief's prerequisites list JDK 17 for `java/`. After publishing, the owner asked for the roadmap's upgrade, and the OpenRewrite recipe `UpgradeToJava21` moved `java.version` to 21. JDK 17 can no longer build the project. |
 
 **Manual mutation table (Q3).** Each row is a mistake a refactoring could make, and the test row that fails if it happens.
 
@@ -167,7 +167,7 @@ The main threat is tampering: the update endpoint compounds every balance on eve
 | **Error-body assertion.** Security wanted the `400` body checked for leaked fields. | Assert the status only. | The tests use MockMvc, which never reaches Boot's error page, so there is no body to inspect. |
 | **Seed row 4.** Coherence added a stored date; security wanted no seed changes. | The date is added. | The list then shows both an empty and a filled `lastInterestAppliedDate`, and the balances do not change. |
 | **Where production notes live.** Three seats each proposed a README section; quality proposed this document. | Section 6 of this document, once. | The run ledger alone appeared in five proposals. `java/README.md` holds only run instructions. |
-| **Continuous integration.** Quality and the guardian wanted a workflow file written now. | Deferred by the chair. | The JDK 17 run it would provide is covered by Q11. |
+| **Continuous integration.** Quality and the guardian wanted a workflow file written now. | Deferred by the chair. | The JDK 17 run it would have provided was done by hand (section 8). Q11 has since moved to Java 21. |
 
 ## 5. Proposed and cut
 
@@ -239,7 +239,7 @@ These are the scalability seat's estimates. Nothing was measured against a datab
 | The MockMvc test starter and Actuator on 4.2.1 | Both work |
 | Actuator's default sub-paths | `/actuator/health/liveness` and `/readiness` respond; `/actuator` and `/actuator/metrics` return `404` |
 | `mvn spring-boot:run` with Compose, and the loopback port | Works |
-| A full test run on JDK 17 | 67 of 67 pass on Temurin 17, and on JDK 21 |
+| A full test run on JDK 17 | 67 of 67 passed on Temurin 17 and on JDK 21, before the move to Java 21 |
 
 **Independent review of the build**
 - The reviewer agent compared the new calculator with the original bit for bit over 9,306,594 results and found no difference.
@@ -250,6 +250,10 @@ These are the scalability seat's estimates. Nothing was measured against a datab
 **Manual test after publishing**
 - The main session cloned the published repository and ran it end to end on JDK 17: the README steps in Swagger UI, the database schema, and 34 updates compared with the original calculator, 20 of them in parallel. All matched.
 - It found one defect: a failed write logged a balance through the PostgreSQL driver's error message. O6 records the fix. The failing request was repeated against the running application after the fix, and the log held no balance.
+
+**Java 21 upgrade after publishing**
+- The OpenRewrite recipe `UpgradeToJava21` made one change: `java.version` 17 became 21 in `pom.xml`. No source file changed.
+- 67 of 67 tests pass on JDK 21 and on JDK 24. On JDK 17 the build stops at `release version 21 not supported`.
 
 **Calculator tests on the original code**
 - All 35 pass on the original calculator. To repeat this, check out the commit "test: pin the existing calculator results" and run `mvn test` in `java/`: that commit changes no production code.

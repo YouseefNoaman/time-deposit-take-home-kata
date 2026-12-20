@@ -58,7 +58,7 @@ Six one-off agents, run in two rounds. The main session chaired and made the rul
 | Model | Used for |
 |---|---|
 | Claude Opus 5.5 (`claude-opus-5-5`) | Project and machine analysis, tool setup, the stack smoke test, the `kata-architect` baseline plan, the whole build (tester, developer and reviewer agents) and the diagrams |
-| Claude Fable 5.2 (`claude-fable-5-2`) | The six-seat design committee, the design document, the revised plan, this file, and the review after publishing with its fix |
+| Claude Fable 5.2 (`claude-fable-5-2`) | The six-seat design committee, the design document, the revised plan, this file, and the review, the fix and the Java 21 upgrade after publishing |
 | Claude Haiku 5.5 (`claude-haiku-5-5`) | Two short checks that the setup loads in a fresh session, and Claude Code's own background calls |
 
 The project agents inherit the model of the session that runs them.
@@ -74,6 +74,7 @@ The project agents inherit the model of the session that runs them.
 | 5. Acceptance | Full test run on JDK 17, then `/acceptance-check` against every requirement | Done |
 | 6. Commits | The build was done without Git. Its slices were then split into atomic commits on top of the original repository, and the full test suite was run on each one | Done |
 | 7. Review after publishing | Six read-only reviewer agents with points of view the committee did not have, then a manual test of a fresh clone. The test found that a failed write logged a balance: `kata-tester` wrote the failing test, `kata-developer` fixed it and `kata-reviewer` checked it. The wording inconsistencies the review found in the documents were corrected; the cost figures stay as Claude reported them | Done |
+| 8. Java 21 upgrade | I asked for the roadmap's Java upgrade. An OpenRewrite recipe changed `java.version` to 21, the main session ran the suite on JDK 21 and 24, the documents were updated, and `kata-reviewer` checked the change | Done |
 
 The build started with tests that pin the existing calculator, before any code behind it changed.
 
@@ -90,7 +91,7 @@ The build started with tests that pin the existing calculator, before any code b
 
 ## Cost
 
-**Total: about $30.07**, the API-equivalent estimate reported by Claude. It covers every model used in stages 1 to 6. Stage 7 came after this figure was taken; its token counts are in the last table below, and its cost in dollars was not captured.
+**Total: about $30.07**, the API-equivalent estimate reported by Claude. It covers every model used in stages 1 to 6. Stages 7 and 8 came after this figure was taken; their token counts are in the last table below, and their cost in dollars was not captured.
 
 | Usage | Figure |
 |---|---|
@@ -124,7 +125,7 @@ These are parts of the total, not additions to it.
 | Design committee, six agents | Fable 5.2 | About 732,000 tokens (107,000 to 139,000 per seat) |
 | Build, three agents | Opus 5.5 | About 312,000 tokens (tester 63,000, developer 153,000, reviewer 96,000) |
 
-### Stage 7, after the total above
+### Stages 7 and 8, after the total above
 
 These are additions to the total. They count the subagents only; the main session's share was not captured.
 
@@ -132,3 +133,4 @@ These are additions to the total. They count the subagents only; the main sessio
 |---|---|---|
 | Review after publishing, six reviewer agents | Fable 5.2 | About 592,000 tokens (61,000 to 125,000 per reviewer) |
 | Log fix, three agents | Fable 5.2 | About 235,000 tokens (tester 62,000, developer 66,000, reviewer 107,000) |
+| Java 21 upgrade, one reviewer agent | Fable 5.2 | About 71,000 tokens |

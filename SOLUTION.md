@@ -4,7 +4,7 @@ Start here. This page says what was built, why, what to watch out for, and where
 
 ## Run it
 
-From `java/`, with Maven, JDK 17 or later and Docker running:
+From `java/`, with Maven, JDK 21 or later and Docker running (JDK 17 cannot build it):
 
 ```
 mvn test
@@ -50,6 +50,7 @@ These are behaviours of the solution as it stands. Most follow from the brief's 
 | No authentication | Anyone who can reach the service can run the update. |
 | No record of a run | The balance is overwritten. What each deposit earned is not stored, so a wrong run can only be undone from a backup. |
 | Volume | The list is one response and the update is one transaction. That suits about 10,000 deposits; the figure is an estimate, not a measurement. |
+| JDK version | The solution needs JDK 21 or later. The brief's prerequisites list JDK 17 for `java/`, and JDK 17 stops at `release version 21 not supported`. |
 | "Today" | It is the server's time zone. A server in UTC and a bank in another zone disagree for part of each day. |
 
 The points the brief leaves open, and how each one is filled, are in [`ASSUMPTIONS.md`](ASSUMPTIONS.md) and only there.
@@ -57,17 +58,17 @@ The points the brief leaves open, and how each one is filled, are in [`ASSUMPTIO
 ## How it was checked
 
 - **The calculator:** the 35 literal cases pass on the original code and on the refactored code.
-- **The build:** 67 tests pass on JDK 17 and JDK 21, against a real PostgreSQL in Testcontainers.
+- **The build:** 67 tests pass on JDK 21 and JDK 24, against a real PostgreSQL in Testcontainers.
 - **By hand, from a fresh clone:** the README steps in Swagger UI, the database schema against the brief, and 34 updates compared with the original calculator, 20 of them in parallel. All matched. This run found one defect, a balance in the log of a failed write, which is fixed.
 
 The evidence is listed in [`docs/DESIGN.md`](docs/DESIGN.md), section 8.
 
 ## What comes next
 
-In order of value, none of it built:
+In order of value. None of it is built, except the Java 21 move in item 2:
 
 1. A CI workflow, so the build runs on a clean machine on every push.
-2. Java version and dependency upgrades by OpenRewrite recipe, run as a dry run in CI.
+2. Further Java and dependency upgrades by OpenRewrite recipe, run as a dry run in CI. The move from Java 17 to 21 was applied by recipe on one machine; no CI exists yet.
 3. A run ledger and a posting per deposit, which make a duplicate run refusable and a wrong run reversible. This adds tables, so it needs the product owner.
 4. Authentication for the update, and rules for which dates are allowed.
 5. A wider input for interest rules (withdrawals, tiers, the last interest date), for the future complexity the brief mentions.
