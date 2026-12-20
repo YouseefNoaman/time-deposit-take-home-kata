@@ -1,6 +1,12 @@
 spring:
   application:
     name: time-deposit-service
+  datasource:
+    hikari:
+      data-source-properties:
+        # Otherwise the PostgreSQL driver puts a failed statement's values, a balance among them, into the
+        # error message, and Hibernate logs that message.
+        logServerErrorDetail: false
   jpa:
     open-in-view: false
     hibernate:
