@@ -67,12 +67,13 @@ The evidence is listed in [`docs/DESIGN.md`](docs/DESIGN.md), section 8.
 In order of value, none of it built:
 
 1. A CI workflow, so the build runs on a clean machine on every push.
-2. A run ledger and a posting per deposit, which make a duplicate run refusable and a wrong run reversible. This adds tables, so it needs the product owner.
-3. Authentication for the update, and rules for which dates are allowed.
-4. A wider input for interest rules (withdrawals, tiers, the last interest date), for the future complexity the brief mentions.
-5. Paging for the list and chunked updates, once a volume figure exists.
+2. Java version and dependency upgrades by OpenRewrite recipe, run as a dry run in CI.
+3. A run ledger and a posting per deposit, which make a duplicate run refusable and a wrong run reversible. This adds tables, so it needs the product owner.
+4. Authentication for the update, and rules for which dates are allowed.
+5. A wider input for interest rules (withdrawals, tiers, the last interest date), for the future complexity the brief mentions.
+6. Paging for the list and chunked updates, once a volume figure exists.
 
-The production path is in [`docs/DESIGN.md`](docs/DESIGN.md), section 6.
+The full list, with a reason and a size for each item, is in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## The documents
 
@@ -83,4 +84,5 @@ The production path is in [`docs/DESIGN.md`](docs/DESIGN.md), section 6.
 | [`AI_USAGE.md`](AI_USAGE.md) | The agent setup, the models and the cost |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Every decision with its reason, the limits and the evidence |
 | [`docs/DIAGRAMS.md`](docs/DIAGRAMS.md) | Use cases, components and the two request flows |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Next features and enhancements, in order, with reasons |
 | [`docs/PLAN.md`](docs/PLAN.md) | The specification the build followed, kept for the record |
